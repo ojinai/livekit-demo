@@ -40,9 +40,13 @@ class Assistant(Agent):
         )
 
 
+# Sarah, an ElevenLabs premade voice. An empty ELEVEN_VOICE_ID falls back to it.
+DEFAULT_VOICE_ID = "EXAVITQu4vr4xnSDxMaL"
+
+
 def _tts():
     return elevenlabs.TTS(
-        voice_id=os.environ.get("ELEVEN_VOICE_ID", "ys3XeJJA4ArWMhRpcX1D"),
+        voice_id=os.getenv("ELEVEN_VOICE_ID") or DEFAULT_VOICE_ID,
         model=os.environ.get("ELEVEN_MODEL", "eleven_flash_v2_5"),
     )
 
