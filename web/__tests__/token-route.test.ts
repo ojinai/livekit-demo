@@ -1,10 +1,17 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+
+const tokens: { roomConfig?: { init: { agents?: { init: { agentName?: string } }[] } } }[] = [];
 
 vi.mock("livekit-server-sdk", () => {
 	return {
 		AccessToken: class MockAccessToken {
 			addGrant = vi.fn();
 			roomConfig: unknown;
+			constructor() {
+				tokens.push(this as never);
+			}
 			toJwt = vi.fn().mockResolvedValue("mock-jwt-token");
 		},
 		RoomConfiguration: class {
@@ -55,6 +62,27 @@ describe("POST /api/token", () => {
 		expect(response.status).toBe(500);
 		expect(data.error).toBe("Server configuration error");
 		expect(data).not.toHaveProperty("missing");
+
+		vi.unstubAllEnvs();
+	});
+
+	it("dispatches the agent registered in agent.py to the new room", async () => {
+		vi.stubEnv("LIVEKIT_API_KEY", "test-key");
+		vi.stubEnv("LIVEKIT_API_SECRET", "test-secret");
+		vi.stubEnv("LIVEKIT_URL", "wss://test.livekit.cloud");
+		vi.resetModules();
+		tokens.length = 0;
+
+		const agentPy = readFileSync(resolve(__dirname, "../../agent.py"), "utf8");
+		const registered = agentPy.match(/^AGENT_NAME = "([^"]+)"/m)?.[1];
+		expect(registered).toBeTruthy();
+
+		const { POST } = await import("@/app/api/token/route");
+		const response = await POST(mockRequest("127.0.0.2"));
+		expect(response.status).toBe(200);
+
+		const agents = tokens.at(-1)?.roomConfig?.init.agents ?? [];
+		expect(agents.map((a) => a.init.agentName)).toEqual([registered]);
 
 		vi.unstubAllEnvs();
 	});
