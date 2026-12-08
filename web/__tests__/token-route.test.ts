@@ -76,6 +76,7 @@ describe("POST /api/token", () => {
 		const agentPy = readFileSync(resolve(__dirname, "../../agent.py"), "utf8");
 		const registered = agentPy.match(/^AGENT_NAME = "([^"]+)"/m)?.[1];
 		expect(registered).toBeTruthy();
+		expect(agentPy).toMatch(/@server\.rtc_session\(agent_name=AGENT_NAME\)/);
 
 		const { POST } = await import("@/app/api/token/route");
 		const response = await POST(mockRequest("127.0.0.2"));
