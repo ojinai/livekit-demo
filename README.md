@@ -2,13 +2,29 @@
 
 A LiveKit agent with an Ojin avatar frontend for real-time interactive avatar sessions.
 
-## Run the demo with an AI coding agent
+## Try it with your coding agent
 
-Copy this prompt into your coding agent for step-by-step setup:
+Paste this into a coding agent (Claude Code, Codex, Cursor, ...) that can run shell commands and drive a browser. It clones this repo, sets it up, has you fill in your own keys, starts the demo, checks the avatar appears, cleans up and reports pass or fail per step.
+
+<details><summary>Show the prompt (copy it with the button)</summary>
 
 ```text
-Help me run the Ojin LiveKit avatar demo: https://github.com/ojinai/livekit-demo. Use this repository if present; otherwise clone it. Read its README and credential checklist. Give me exactly one action per reply; wait for my confirmation and don't preview later steps. Check installed tools first. If uv is missing, follow https://docs.astral.sh/uv/getting-started/installation/. If Python 3.12 is missing, install it with `uv python install 3.12`. Check for pnpm; if missing, guide me through the simplest supported setup using https://pnpm.io/installation if needed. For each credential, link its official source and tell me which local env file to fill in. Never ask me to paste secrets or print their values. When setup is complete, start the agent and web app and give me the local URL. If anything fails, explain the issue and next action. Don't change source code without my approval.
+Set up and smoke-test https://github.com/ojinai/livekit-demo on this machine, then report. Rules: never print, log or commit any secret value; I fill in the keys myself, you only check that the variable names are set.
+1. git clone https://github.com/ojinai/livekit-demo && cd livekit-demo
+2. Prerequisites: if `git --version`, `uv --version` or `pnpm --version` fails, or `node --version` is below 18.18, stop and tell me how to install it. uv provides Python 3.10 to 3.12 itself, so do not check the system python3.
+3. Run `uv sync`, then `cd web && pnpm install && cd ..`.
+4. Keys: run `cp .env.example .env` and `touch web/.env.local`. Tell me to fill in .env myself with OJIN_API_KEY, OJIN_CONFIG_ID, LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, DEEPGRAM_API_KEY, OPENAI_API_KEY and ELEVEN_API_KEY, and to put LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET in web/.env.local as well. Each key appears once: set the existing line, do not append a second one. Leave OJIN_WS_URL commented out. Use my own LiveKit project, not a shared one. Wait for me, then check only that each name has a non-empty value, never print the values.
+5. Start the agent in the background, logging to a file: `uv run python agent.py dev`. Wait until the log shows "registered worker". Start the web app in the background, logging to a file: `cd web && pnpm dev`, and wait until http://localhost:3333 returns 200.
+6. Open http://localhost:3333 in a browser (headless Chromium needs --use-fake-device-for-media-stream --use-fake-ui-for-media-stream --autoplay-policy=no-user-gesture-required) and click "Start Session". Success needs all of: the agent log contains "OjinSTVClient connected" and does not contain AUTH_FAILED; the page shows a <video> element with videoWidth above 0 (the avatar's first frame); the agent log shows an agent_state change to speaking (the greeting). Time to first frame is the seconds from the click to the first video frame, polled every second.
+7. Click the "End session" button, then stop the agent and the web app and delete the log files. Leave .env and web/.env.local in place for me.
+8. Report: pass or fail for each step 1 to 7, the seconds to first frame, and any error text (without secrets). This uses your Ojin, LiveKit, Deepgram, OpenAI and ElevenLabs accounts for a minute or two; that is expected.
 ```
+
+</details>
+
+## How the plugin is installed
+
+The demo installs Ojin's LiveKit plugin from GitHub (a pinned tag of [ojinai/livekit-agents](https://github.com/ojinai/livekit-agents)) until it ships in LiveKit's own package. The plugin is in review with LiveKit: [livekit/agents#7162](https://github.com/livekit/agents/pull/7162). `uv sync` fetches it, so you need `git`.
 
 ## Prerequisites
 
@@ -32,9 +48,10 @@ The default agent pipeline uses the following credentials. Create `.env` from
 | `OPENAI_API_KEY` | Language model (LLM) | [OpenAI API keys](https://platform.openai.com/api-keys) |
 | `ELEVEN_API_KEY` | Speech synthesis (TTS) | [ElevenLabs API keys](https://elevenlabs.io/app/developers/api-keys) |
 
-The env examples also include optional settings such as `OJIN_WS_URL`,
-`ELEVEN_VOICE_ID`, and keys for alternate pipelines. The default pipeline does
-not need those optional values.
+The env examples also include optional settings such as `ELEVEN_VOICE_ID`, an
+Ojin realtime endpoint override (`OJIN_WS_URL`, commented out; the default is
+`wss://models.ojin.ai/realtime`) and keys for alternate pipelines. The default
+pipeline does not need those optional values.
 
 ## Setup
 
@@ -80,5 +97,10 @@ cd web && pnpm dev
 
 The frontend defaults to port 3333. Override it with
 `PORT=4444 pnpm dev` if needed.
+
+Each session gets its own room, and the agent joins only rooms this demo
+creates (explicit dispatch under the agent name `ojin-avatar-demo`), so it does
+not take over other rooms in your LiveKit project. Use your own LiveKit project
+anyway.
 
 Open [http://localhost:3333](http://localhost:3333) and click **Start Session** to begin a conversation with the avatar.

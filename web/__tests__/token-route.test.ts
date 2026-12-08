@@ -4,7 +4,14 @@ vi.mock("livekit-server-sdk", () => {
 	return {
 		AccessToken: class MockAccessToken {
 			addGrant = vi.fn();
+			roomConfig: unknown;
 			toJwt = vi.fn().mockResolvedValue("mock-jwt-token");
+		},
+		RoomConfiguration: class {
+			constructor(public init: unknown) {}
+		},
+		RoomAgentDispatch: class {
+			constructor(public init: unknown) {}
 		},
 	};
 });
