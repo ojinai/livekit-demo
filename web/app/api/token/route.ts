@@ -1,8 +1,11 @@
-import { AccessToken } from "livekit-server-sdk";
+import { AccessToken, RoomAgentDispatch, RoomConfiguration } from "livekit-server-sdk";
 import { type NextRequest, NextResponse } from "next/server";
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 5;
+// Must match AGENT_NAME in agent.py: explicit dispatch, so the agent joins only this demo's rooms.
+const AGENT_NAME = "ojin-avatar-demo";
+
 const hits = new Map<string, number[]>();
 
 function isRateLimited(ip: string): boolean {
@@ -52,6 +55,10 @@ export async function POST(req: NextRequest) {
 			canPublish: true,
 			canPublishData: false,
 			canSubscribe: true,
+		});
+
+		token.roomConfig = new RoomConfiguration({
+			agents: [new RoomAgentDispatch({ agentName: AGENT_NAME })],
 		});
 
 		const jwt = await token.toJwt();

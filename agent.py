@@ -40,9 +40,13 @@ class Assistant(Agent):
         )
 
 
+# Sarah, an ElevenLabs premade voice. An empty ELEVEN_VOICE_ID falls back to it.
+DEFAULT_VOICE_ID = "EXAVITQu4vr4xnSDxMaL"
+
+
 def _tts():
     return elevenlabs.TTS(
-        voice_id=os.environ.get("ELEVEN_VOICE_ID", "ys3XeJJA4ArWMhRpcX1D"),
+        voice_id=os.getenv("ELEVEN_VOICE_ID") or DEFAULT_VOICE_ID,
         model=os.environ.get("ELEVEN_MODEL", "eleven_flash_v2_5"),
     )
 
@@ -103,10 +107,13 @@ async def _publish_diagnostic(room, payload: dict) -> None:
 server = AgentServer()
 
 
-# Auto-dispatch: the agent joins every room in the project. Naming the agent
-# here switches to explicit dispatch, which needs the token to ask for it via
-# roomConfig - the demo's token route does not, so the agent would never join.
-@server.rtc_session()
+# Explicit dispatch: the agent only joins rooms whose token asks for this name
+# (see web/app/api/token/route.ts), never every room in the LiveKit project.
+# Keep AGENT_NAME the same in both files.
+AGENT_NAME = "ojin-avatar-demo"
+
+
+@server.rtc_session(agent_name=AGENT_NAME)
 async def my_agent(ctx: agents.JobContext):
     session = create_session()
 
