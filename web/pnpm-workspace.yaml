@@ -1,0 +1,7 @@
+# Build scripts pnpm 10+ would otherwise block.
+allowBuilds:
+  '@biomejs/biome': true
+  sharp: true
+onlyBuiltDependencies:
+  - '@biomejs/biome'
+  - sharp
