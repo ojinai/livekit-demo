@@ -42,7 +42,7 @@ class Assistant(Agent):
 
 def _tts():
     return elevenlabs.TTS(
-        voice_id=os.environ.get("ELEVEN_VOICE_ID", "ys3XeJJA4ArWMhRpcX1D"),
+        voice_id=os.environ.get("ELEVEN_VOICE_ID") or "ys3XeJJA4ArWMhRpcX1D",
         model=os.environ.get("ELEVEN_MODEL", "eleven_flash_v2_5"),
     )
 
