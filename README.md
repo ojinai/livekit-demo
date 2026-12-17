@@ -2,6 +2,8 @@
 
 A LiveKit agent with an Ojin avatar frontend for real-time interactive avatar sessions.
 
+Try it live at https://demo.ojin.ai/livekit/. The full guide is at https://docs.ojin.ai/integrations/livekit.
+
 ## Try it with your coding agent
 
 Paste this into a coding agent (Claude Code, Codex, Cursor, ...) that can run shell commands and drive a browser. It clones this repo, sets it up, has you fill in your own keys, starts the demo, checks the avatar appears, cleans up and reports pass or fail per step.
