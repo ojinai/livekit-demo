@@ -23,8 +23,16 @@ your voice AI agent.
 
 Available in Python.
 
+> **Not released yet.** The Ojin plugin is [in review with LiveKit](https://github.com/livekit/agents/pull/7162) and is not in the released `livekit-agents` package or on PyPI yet. Until it ships, install it from our GitHub fork, as this demo does:
+
 ```shell
-uv add "livekit-agents[ojin]~=1.8"
+pip install "livekit-plugins-ojin @ git+https://github.com/ojinai/livekit-agents.git@livekit-plugins-ojin-1.8.0-preview.1#subdirectory=livekit-plugins/livekit-plugins-ojin"
+```
+
+Once LiveKit ships it, this becomes:
+
+```shell
+uv add "livekit-agents[ojin]"
 ```
 
 ## Authentication
@@ -134,7 +142,7 @@ The avatar does not reconnect after a terminal failure.
 ## Parameters
 
 This section describes some of the available parameters. See the
-[plugin reference](/reference/python/livekit/plugins/ojin/index.html#livekit.plugins.ojin.AvatarSession)
+[plugin source](https://github.com/ojinai/livekit-agents/tree/livekit-plugins-ojin-1.8.0-preview.1/livekit-plugins/livekit-plugins-ojin)
 for a complete list.
 
 - **`api_key`** _(string)_ (required) - Environment: `OJIN_API_KEY` -
@@ -173,11 +181,14 @@ for a complete list.
 
 ## Additional resources
 
-- **[Python package](https://pypi.org/project/livekit-plugins-ojin/)** —
-  The `livekit-plugins-ojin` package on PyPI.
+- **[Plugin source](https://github.com/ojinai/livekit-agents/tree/livekit-plugins-ojin-1.8.0-preview.1/livekit-plugins/livekit-plugins-ojin)** —
+  The Ojin plugin on our fork of LiveKit Agents, until it ships.
 
-- **[GitHub repo](https://github.com/livekit/agents/tree/main/livekit-plugins/livekit-plugins-ojin)** —
-  View the source or contribute to the Ojin plugin.
+- **[Pull request to LiveKit Agents](https://github.com/livekit/agents/pull/7162)** —
+  Adds the Ojin plugin to LiveKit Agents; in review.
+
+- **[Ojin docs for LiveKit](https://docs.ojin.ai/integrations/livekit)** —
+  Setup, keys and a local quick start.
 
 - **[Ojin docs](https://docs.ojin.ai)** —
   Ojin's own platform documentation.
